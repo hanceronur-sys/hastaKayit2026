@@ -1,0 +1,156 @@
+@model List<hastaKayit2026.Models.TamirBakim>
+@{
+    ViewData["Title"] = "Tamir Bakım";
+}
+
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body">
+
+        @* ⭐ Arama = GET (paylaşılabilir adres), kaydetme = POST *@
+        <form method="get" asp-action="Index" class="row g-2 align-items-end">
+
+            <div class="col-md-5">
+                <label class="form-label small text-muted">Ara</label>
+                <input type="text" name="arama" value="@ViewBag.Arama" class="form-control form-control-sm"
+                       placeholder="Hasta, marka, model, seri no veya servis firması" />
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label small text-muted">Durum</label>
+                <select name="durum" asp-items="ViewBag.Durumlar" class="form-select form-select-sm">
+                    <option value="">Tümü</option>
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary btn-sm">
+                    <i class="bi bi-search"></i> Ara
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Temizle</a>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">Tamir bakım kayıtları (@ViewBag.ToplamKayit)</span>
+        <div class="d-flex gap-2">
+            <a asp-action="CsvIndir" asp-route-arama="@ViewBag.Arama" asp-route-durum="@ViewBag.SeciliDurum"
+               class="btn btn-outline-success btn-sm" title="Listeyi CSV olarak indir">
+                <i class="bi bi-filetype-csv"></i> CSV indir
+            </a>
+            <a asp-action="Create" class="btn btn-primary btn-sm">
+                <i class="bi bi-plus-lg"></i> Yeni kayıt aç
+            </a>
+        </div>
+    </div>
+
+    <div class="card-body p-0">
+        @if (Model.Count == 0)
+        {
+            <div class="text-center text-muted py-5">
+                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                <p class="mb-3">Gösterilecek tamir bakım kaydı yok.</p>
+                <a asp-action="Create" class="btn btn-sm btn-primary">Yeni kayıt aç</a>
+            </div>
+        }
+        else
+        {
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Kayıt</th>
+                        <th>Hasta</th>
+                        <th>Cihaz</th>
+                        <th>Servis</th>
+                        <th>Durum</th>
+                        <th class="text-end">Fiyat</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var t in Model)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@t.TamirBakimId" class="fw-semibold text-decoration-none">
+                                    @t.CreatedDate.ToString("dd.MM.yyyy")
+                                </a>
+                            </td>
+                            <td>
+                                @t.HastaGorunenAd
+                                @if (t.DisHastaMi)
+                                {
+                                    <span class="badge bg-warning text-dark ms-1" title="Sistemde kayıtlı olmayan hasta">dışarıdan</span>
+                                }
+                            </td>
+                            <td>
+                                <div>@t.CihazAdi</div>
+                                <code class="small">@t.SeriNumarasi</code>
+                                @if (t.StokId.HasValue)
+                                {
+                                    <span class="badge bg-light text-dark border ms-1" title="Stoktaki bir cihaza bağlı">stok</span>
+                                }
+                            </td>
+                            <td class="small">
+                                <div>@t.ServisFirmasi</div>
+                                <div class="text-muted">@t.TamirBakimIslemi</div>
+                            </td>
+                            <td><span class="badge bg-@t.DurumRenk">@t.DurumAdi</span></td>
+                            <td class="text-end">@t.TamirBakimFiyati.ToString("C2")</td>
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Edit" asp-route-id="@t.TamirBakimId" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@t.TamirBakimId" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <div class="d-flex justify-content-between align-items-center p-3">
+
+                <div class="text-muted small">
+                    Toplam <strong>@ViewBag.ToplamKayit</strong> kayıt
+                    @if (ViewBag.ToplamSayfa > 0)
+                    {
+                        <span>| Sayfa @ViewBag.Sayfa / @ViewBag.ToplamSayfa</span>
+                    }
+                </div>
+
+                @if (ViewBag.ToplamSayfa > 1)
+                {
+                    @* Filtreler her bağlantıda taşınır — yoksa sayfa değişince kaybolur *@
+                    <nav>
+                        <ul class="pagination pagination-sm mb-0">
+                            <li class="page-item @(ViewBag.Sayfa == 1 ? "disabled" : "")">
+                                <a class="page-link" asp-action="Index" asp-route-arama="@ViewBag.Arama"
+                                   asp-route-durum="@ViewBag.SeciliDurum"
+                                   asp-route-sayfa="@(ViewBag.Sayfa - 1)">‹</a>
+                            </li>
+
+                            @for (int i = 1; i <= ViewBag.ToplamSayfa; i++)
+                            {
+                                <li class="page-item @(i == ViewBag.Sayfa ? "active" : "")">
+                                    <a class="page-link" asp-action="Index" asp-route-arama="@ViewBag.Arama"
+                                       asp-route-durum="@ViewBag.SeciliDurum"
+                                       asp-route-sayfa="@i">@i</a>
+                                </li>
+                            }
+
+                            <li class="page-item @(ViewBag.Sayfa == ViewBag.ToplamSayfa ? "disabled" : "")">
+                                <a class="page-link" asp-action="Index" asp-route-arama="@ViewBag.Arama"
+                                   asp-route-durum="@ViewBag.SeciliDurum"
+                                   asp-route-sayfa="@(ViewBag.Sayfa + 1)">›</a>
+                            </li>
+                        </ul>
+                    </nav>
+                }
+            </div>
+        }
+    </div>
+</div>

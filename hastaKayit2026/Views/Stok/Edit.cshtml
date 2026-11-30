@@ -1,0 +1,79 @@
+@model hastaKayit2026.Models.Stok
+@{
+    ViewData["Title"] = "Cihazı düzenle";
+}
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <form asp-action="Edit" method="post">
+
+                    @* Sadece id taşınıyor — CreatedDate ve AktifMi veritabanından okunur *@
+                    <input type="hidden" asp-for="StokId" />
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <h6 class="text-muted mb-3">Cihaz bilgileri</h6>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="MarkaAd" class="form-label"></label>
+                            <input asp-for="MarkaAd" class="form-control" />
+                            <span asp-validation-for="MarkaAd" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="ModelAd" class="form-label"></label>
+                            <input asp-for="ModelAd" class="form-control" />
+                            <span asp-validation-for="ModelAd" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <label asp-for="SeriNumarasi" class="form-label"></label>
+                            <input asp-for="SeriNumarasi" class="form-control" />
+                            <span asp-validation-for="SeriNumarasi" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+                    <h6 class="text-muted mb-3">Tedarik ve durum</h6>
+
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <label asp-for="TedarikciAdi" class="form-label"></label>
+                            <input asp-for="TedarikciAdi" class="form-control" />
+                            <span asp-validation-for="TedarikciAdi" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="Durum" class="form-label"></label>
+                            <select asp-for="Durum" asp-items="SecimListeleri.StokDurumlari()" class="form-select"></select>
+                            <span asp-validation-for="Durum" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="text-muted small mb-3">
+                        <i class="bi bi-clock-history"></i>
+                        Kayıt: @Model.CreatedDate.ToString("dd.MM.yyyy HH:mm")
+                        @if (Model.UpdatedDate.HasValue)
+                        {
+                            <span> | Güncelleme: @Model.UpdatedDate.Value.ToString("dd.MM.yyyy HH:mm")</span>
+                        }
+                    </div>
+
+                    <hr />
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg"></i> Değişiklikleri kaydet
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

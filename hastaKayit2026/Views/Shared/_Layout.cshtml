@@ -1,0 +1,137 @@
+@{
+    var aktifSayfa = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+
+    // Sol menü: (Controller, Başlık, İkon)
+    var menu = new (string Controller, string Baslik, string Ikon)[]
+    {
+        ("Home",       "Panel",            "bi-speedometer2"),
+        ("Hasta",      "Hasta Yönetimi",   "bi-people"),
+        ("Randevu",    "Randevu Yönetimi", "bi-calendar-check"),
+        ("Stok",       "Stok Yönetimi",    "bi-box-seam"),
+        ("Satis",      "Satış Yönetimi",   "bi-cart-check"),
+        ("TamirBakim", "Tamir Bakım",      "bi-tools")
+    };
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Hasta Kayıt</title>
+
+    @* Tüm dosyalar kendi sunucumuzdan: dış CDN'e bağımlılık yok, CSP 'self' ile çalışır *@
+    <link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
+</head>
+
+<body class="bg-light">
+
+    <div class="container-fluid">
+        <div class="row">
+
+            @* ═══════════ SOL MENÜ ═══════════ *@
+            <nav class="col-md-3 col-lg-2 sidebar p-0">
+                <div class="sidebar-baslik">
+                    <i class="bi bi-ear"></i> Hasta Kayıt
+                </div>
+
+                @foreach (var m in menu)
+                {
+                    <a asp-controller="@m.Controller" asp-action="Index" class="@(aktifSayfa == m.Controller ? "active" : "")">
+                        <i class="bi @m.Ikon"></i> @m.Baslik
+                    </a>
+                }
+            </nav>
+
+            <main class="col-md-9 col-lg-10 px-4 py-3">
+
+                @* ═══════════ ÜST ŞERİT ═══════════ *@
+                <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-4">
+                    <h4 class="mb-0">@ViewData["Title"]</h4>
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="text-muted small d-none d-md-inline">
+                            <i class="bi bi-calendar3"></i>
+                            @DateTime.Now.ToString("dd MMMM yyyy")
+                        </span>
+
+                        @* ⭐ @User her view'da hazır bulunur — controller'dan göndermeye gerek yok.
+                           HesapController'daki new Claim(ClaimTypes.Name, kullanici.AdSoyad)
+                           satırının karşılığı burada ekrana geliyor. *@
+                        @if (User.Identity != null && User.Identity.IsAuthenticated)
+                        {
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                                    <i class="bi bi-person-circle"></i> @User.Identity.Name
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li>
+                                        <span class="dropdown-item-text small text-muted">
+                                            @User.FindFirst("KullaniciAdi")?.Value
+                                        </span>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Sifre" asp-action="Index">
+                                            <i class="bi bi-key"></i> Şifre değiştir
+                                        </a>
+                                    </li>
+                                    <li>
+                                        @* -- Çıkış POST olmalı -- *@
+                                        <form asp-controller="Hesap" asp-action="Cikis" method="post">
+                                            <button type="submit" class="dropdown-item text-danger">
+                                                <i class="bi bi-box-arrow-right"></i> Çıkış yap
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                @* ═══════════ BİLDİRİMLER ═══════════
+                   Controller'lardan TempData ile gelen tek seferlik mesajlar (PRG deseni).
+                   TempData okununca silinir; sayfa yenilenince mesaj tekrar çıkmaz. *@
+                @if (TempData["Basarili"] is string basari)
+                {
+                    <div class="alert alert-success alert-dismissible fade show">
+                        <i class="bi bi-check-circle"></i> @basari
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+                @if (TempData["Hata"] is string hata)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show">
+                        <i class="bi bi-exclamation-triangle"></i> @hata
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+                @if (TempData["Bilgi"] is string bilgi)
+                {
+                    <div class="alert alert-info alert-dismissible fade show">
+                        <i class="bi bi-info-circle"></i> @bilgi
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                @RenderBody()
+
+                <footer class="mt-5 pt-3 border-top text-muted small text-center">
+                    &copy; @DateTime.Now.Year — Hasta Kayıt
+                </footer>
+
+            </main>
+
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+
+</html>

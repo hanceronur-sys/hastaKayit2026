@@ -1,0 +1,185 @@
+@model hastaKayit2026.Models.Satis
+@{
+    ViewData["Title"] = "Yeni satış ekle";
+}
+
+<div class="row">
+    <div class="col-lg-10">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <h6 class="text-muted mb-3">Hasta ve cihaz</h6>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="HastaId" class="form-label"></label>
+                            <select asp-for="HastaId" asp-items="ViewBag.Hastalar" class="form-select" autofocus>
+                                <option value="">-- Hasta seçin --</option>
+                            </select>
+                            <span asp-validation-for="HastaId" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label asp-for="CihazYon" class="form-label"></label>
+                            <select asp-for="CihazYon" asp-items="SecimListeleri.CihazYonleri()" class="form-select"></select>
+                            <span asp-validation-for="CihazYon" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label asp-for="SatisAdet" class="form-label"></label>
+                            @* ⭐ Adet cihaz yönünden otomatik gelir: tek taraf 1, çift 2 *@
+                            <input asp-for="SatisAdet" type="number" class="form-control" readonly tabindex="-1" />
+                            <div class="form-text">Yöne göre otomatik.</div>
+                        </div>
+                    </div>
+
+                    @* ⭐ Her kulak için AYRI seri numaralı cihaz. Çift satışta iki cihaz da stoktan düşer. *@
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="StokId" class="form-label" id="lblStokId"></label>
+                            <select asp-for="StokId" asp-items="ViewBag.Stoklar" class="form-select cihaz-secim">
+                                <option value="">-- Cihaz seçin --</option>
+                            </select>
+                            <span asp-validation-for="StokId" class="text-danger small"></span>
+                            <div class="form-text">Sadece durumu "Stokta" olan cihazlar listelenir.</div>
+                        </div>
+                        <div class="col-md-6 mb-3" id="ikinciCihazAlani">
+                            <label asp-for="IkinciStokId" class="form-label"></label>
+                            <select asp-for="IkinciStokId" asp-items="ViewBag.IkinciStoklar" class="form-select cihaz-secim">
+                                <option value="">-- Cihaz seçin --</option>
+                            </select>
+                            <span asp-validation-for="IkinciStokId" class="text-danger small"></span>
+                            <div class="form-text">Sağ kulaktan farklı seri numaralı bir cihaz seçin.</div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+                    <h6 class="text-muted mb-3">Tarihler ve sigorta</h6>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="SatisTarihi" class="form-label"></label>
+                            <input asp-for="SatisTarihi" type="date" class="form-control" />
+                            <span asp-validation-for="SatisTarihi" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="TeslimTarihi" class="form-label"></label>
+                            <input asp-for="TeslimTarihi" type="date" class="form-control" />
+                            <span asp-validation-for="TeslimTarihi" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="SigortaKurumAdi" class="form-label"></label>
+                            <input asp-for="SigortaKurumAdi" class="form-control" />
+                            <span asp-validation-for="SigortaKurumAdi" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+                    <h6 class="text-muted mb-3">Fiyat</h6>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="ListeFiyati" class="form-label"></label>
+                            <input asp-for="ListeFiyati" type="number" step="0.01" min="0" class="form-control fiyat-girdi"
+                                   value="@Model.ListeFiyati.ToString(CultureInfo.InvariantCulture)" />
+                            <span asp-validation-for="ListeFiyati" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="SGKOdemesi" class="form-label"></label>
+                            <input asp-for="SGKOdemesi" type="number" step="0.01" min="0" class="form-control fiyat-girdi"
+                                   value="@Model.SGKOdemesi.ToString(CultureInfo.InvariantCulture)" />
+                            <span asp-validation-for="SGKOdemesi" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="IndirimYuzde" class="form-label"></label>
+                            <div class="input-group">
+                                <input asp-for="IndirimYuzde" type="number" step="0.01" min="0" max="100" class="form-control fiyat-girdi"
+                                       value="@Model.IndirimYuzde.ToString(CultureInfo.InvariantCulture)" />
+                                <button type="button" id="btnHesapla" class="btn btn-outline-primary">
+                                    <i class="bi bi-calculator"></i> Hesapla
+                                </button>
+                            </div>
+                            <span asp-validation-for="IndirimYuzde" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    @* ⭐ Hesaplanan alanlar INPUT DEĞİL, sadece yazı. *@
+                    <div id="hesapKutusu" class="alert alert-light border small">
+                        <i class="bi bi-calculator"></i>
+                        <span id="hesapAciklama">Fiyatları girdikten sonra "Hesapla" butonuna basın. Kaydederken de otomatik hesaplanır.</span>
+                        <div class="mt-1">
+                            <span class="me-3">@Html.DisplayNameFor(m => m.SatisFiyati): <strong id="gosterSatisFiyati">@Model.SatisFiyati.ToString("C2")</strong></span>
+                            <span class="me-3">@Html.DisplayNameFor(m => m.IndirimTL): <strong id="gosterIndirimTL">@Model.IndirimTL.ToString("C2")</strong></span>
+                            <span>@Html.DisplayNameFor(m => m.ToplamTutar): <strong id="gosterToplamTutar">@Model.ToplamTutar.ToString("C2")</strong></span>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+                    <h6 class="text-muted mb-1">Ödeme</h6>
+                    <p class="form-text mt-0 mb-3">
+                        Hasta birden fazla yöntemle ödeyebilir (ör. bir kısmı nakit, kalanı kredi kartı).
+                        Tutarların toplamı, toplam tutara eşit olmalıdır.
+                    </p>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="NakitTutar" class="form-label"><i class="bi bi-cash"></i> @Html.DisplayNameFor(m => m.NakitTutar)</label>
+                            <div class="input-group">
+                                <input asp-for="NakitTutar" type="number" step="0.01" min="0" class="form-control odeme-girdi"
+                                       value="@Model.NakitTutar.ToString(CultureInfo.InvariantCulture)" />
+                                <button type="button" class="btn btn-outline-secondary btn-kalan" data-hedef="NakitTutar" title="Kalan tutarı buraya ekle">
+                                    <i class="bi bi-arrow-down-short"></i> Kalan
+                                </button>
+                            </div>
+                            <span asp-validation-for="NakitTutar" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="KrediKartiTutar" class="form-label"><i class="bi bi-credit-card"></i> @Html.DisplayNameFor(m => m.KrediKartiTutar)</label>
+                            <div class="input-group">
+                                <input asp-for="KrediKartiTutar" type="number" step="0.01" min="0" class="form-control odeme-girdi"
+                                       value="@Model.KrediKartiTutar.ToString(CultureInfo.InvariantCulture)" />
+                                <button type="button" class="btn btn-outline-secondary btn-kalan" data-hedef="KrediKartiTutar" title="Kalan tutarı buraya ekle">
+                                    <i class="bi bi-arrow-down-short"></i> Kalan
+                                </button>
+                            </div>
+                            <span asp-validation-for="KrediKartiTutar" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="HesapTutar" class="form-label"><i class="bi bi-journal-text"></i> @Html.DisplayNameFor(m => m.HesapTutar)</label>
+                            <div class="input-group">
+                                <input asp-for="HesapTutar" type="number" step="0.01" min="0" class="form-control odeme-girdi"
+                                       value="@Model.HesapTutar.ToString(CultureInfo.InvariantCulture)" />
+                                <button type="button" class="btn btn-outline-secondary btn-kalan" data-hedef="HesapTutar" title="Kalan tutarı buraya ekle">
+                                    <i class="bi bi-arrow-down-short"></i> Kalan
+                                </button>
+                            </div>
+                            <span asp-validation-for="HesapTutar" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div id="odemeDurumu" class="small mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Icmal" class="form-label"></label>
+                        <textarea asp-for="Icmal" class="form-control" rows="2"></textarea>
+                        <span asp-validation-for="Icmal" class="text-danger small"></span>
+                    </div>
+
+                    <hr />
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg"></i> Satışı kaydet
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script src="~/js/satis-form.js" asp-append-version="true"></script>
+}

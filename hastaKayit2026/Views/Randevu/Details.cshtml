@@ -1,0 +1,70 @@
+@model hastaKayit2026.Models.Randevu
+@{
+    ViewData["Title"] = "Randevu Detayı";
+}
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-body border-bottom">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-circle bg-primary text-white d-flex
+                                align-items-center justify-content-center"
+                         style="width: 56px; height: 56px; font-size: 1.5rem;">
+                        <i class="bi bi-calendar-check"></i>
+                    </div>
+                    <div>
+                        <h5 class="mb-1">@Model.RandevuZamani.ToString("dd MMMM yyyy, dddd HH:mm")</h5>
+                        <span class="badge bg-@Model.IslemRenk">@Model.IslemAdi</span>
+                        <span class="badge bg-@Model.DurumRenk">@Model.DurumAdi</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <h6 class="text-muted mb-3">Hasta</h6>
+                <dl class="row mb-4">
+                    <dt class="col-sm-4 fw-normal text-muted">Ad soyad</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.Hasta != null)
+                        {
+                            <a asp-controller="Hasta" asp-action="Details" asp-route-id="@Model.HastaId">@Model.Hasta.TamAd</a>
+                        }
+                    </dd>
+                    <dt class="col-sm-4 fw-normal text-muted">Telefon</dt>
+                    <dd class="col-sm-8">@Model.Hasta?.HastaTelefon</dd>
+                </dl>
+
+                <h6 class="text-muted mb-3">Randevu</h6>
+                <dl class="row mb-4">
+                    <dt class="col-sm-4 fw-normal text-muted">Açıklama</dt>
+                    <dd class="col-sm-8">@(Model.Aciklama ?? "-")</dd>
+                </dl>
+
+                <h6 class="text-muted mb-3">Kayıt bilgileri</h6>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 fw-normal text-muted">Kayıt tarihi</dt>
+                    <dd class="col-sm-8">@Model.CreatedDate.ToString("dd.MM.yyyy HH:mm")</dd>
+                    <dt class="col-sm-4 fw-normal text-muted">Son güncelleme</dt>
+                    <dd class="col-sm-8">
+                        @(Model.UpdatedDate?.ToString("dd.MM.yyyy HH:mm") ?? "Henüz güncellenmemiş")
+                    </dd>
+                </dl>
+            </div>
+
+            <div class="card-footer bg-white">
+                <a asp-action="Edit" asp-route-id="@Model.RandevuId" class="btn btn-primary btn-sm">
+                    <i class="bi bi-pencil"></i> Düzenle
+                </a>
+                <a asp-action="Delete" asp-route-id="@Model.RandevuId" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-trash"></i> Sil
+                </a>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left"></i> Listeye dön
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>

@@ -1,0 +1,174 @@
+@model List<hastaKayit2026.Models.Hasta>
+@{
+    ViewData["Title"] = "Hastalar";
+}
+
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body">
+
+        @* method="get" — POST DEĞİL!
+           Sebep: arama sonuçları paylaşılabilir ve yer imine eklenebilir olmalı.
+           Adres çubuğunda /Hasta?arama=ayse&durum=Beklemede görünür.
+           Genel kural: arama = GET, kaydetme = POST *@
+        <form method="get" asp-action="Index" class="row g-2 align-items-end">
+
+            <div class="col-md-4">
+                <label class="form-label small text-muted">Ara</label>
+                <input type="text" name="arama" value="@ViewBag.Arama" class="form-control form-control-sm"
+                       placeholder="Ad, soyad, telefon, e-posta veya TC" />
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label small text-muted">İşlem</label>
+                <select name="islem" asp-items="ViewBag.Islemler" class="form-select form-select-sm">
+                    <option value="">Tüm işlemler</option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label small text-muted">Durum</label>
+                <select name="durum" asp-items="ViewBag.Durumlar" class="form-select form-select-sm">
+                    <option value="">Tümü</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary btn-sm">
+                    <i class="bi bi-search"></i> Ara
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Temizle</a>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+       
+        <span class="fw-semibold">Kayıtlı hastalar (@ViewBag.ToplamKayit)</span>
+        
+        <div class="d-flex gap-2">
+            <a asp-action="CsvIndir" asp-route-arama="@ViewBag.Arama"
+               asp-route-durum="@ViewBag.SeciliDurum" asp-route-islem="@ViewBag.SeciliIslem"
+               class="btn btn-outline-success btn-sm" title="Listeyi CSV olarak indir">
+                <i class="bi bi-filetype-csv"></i> CSV indir
+            </a>
+            <a asp-action="Create" class="btn btn-primary btn-sm">
+                <i class="bi bi-plus-lg"></i> Yeni hasta ekle
+            </a>
+        </div>
+    </div>
+
+    <div class="card-body p-0">
+        @if (Model.Count == 0)
+        {
+            <div class="text-center text-muted py-5">
+                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                <p class="mb-3">Gösterilecek hasta yok.</p>
+                <a asp-action="Create" class="btn btn-sm btn-primary">Yeni hasta ekle</a>
+            </div>
+        }
+        else
+        {
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Ad soyad</th>
+                        <th class="text-center">Yaş</th>
+                        <th>TC</th>
+                        <th>İletişim</th>
+                        <th>Cihaz</th>
+                        <th>İşlem</th>
+                        <th>Durum</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var h in Model)
+                    {
+                        // TC maskeleme — kişisel veri, listede tam gösterilmez
+                        string tcMaskeli = h.HastaTc.Length >= 3
+                            ? h.HastaTc.Substring(0, 3) + "********"
+                            : "***********";
+
+                        <tr>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@h.HastaId" class="fw-semibold text-decoration-none">
+                                    @h.TamAd
+                                </a>
+                                <div class="text-muted small">@h.CinsiyetAdi</div>
+                            </td>
+                            <td class="text-center">@h.Yas</td>
+                            <td><code class="small">@tcMaskeli</code></td>
+                            <td class="small">
+                                <div>@h.HastaTelefon</div>
+                                <div class="text-muted">@h.HastaEposta</div>
+                            </td>
+                            <td class="small">@(h.VerilenCihaz ?? "-")</td>
+                            <td>
+                                <span class="badge bg-@h.IslemRenk">@h.IslemAdi</span>
+                            </td>
+                            <td>
+                                <span class="badge bg-@h.DurumRenk">@h.DurumAdi</span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Edit" asp-route-id="@h.HastaId" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@h.HastaId" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <div class="d-flex justify-content-between align-items-center p-3">
+
+                <div class="text-muted small">
+                    Toplam <strong>@ViewBag.ToplamKayit</strong> kayıt
+                    @if (ViewBag.ToplamSayfa > 0)
+                    {
+                        <span>| Sayfa @ViewBag.Sayfa / @ViewBag.ToplamSayfa</span>
+                    }
+                </div>
+
+                @if (ViewBag.ToplamSayfa > 1)
+                {
+                    @* ⭐ Her bağlantıya filtreleri de ekliyoruz.
+                       Eklemeseydik 2. sayfaya geçince filtre kaybolurdu. *@
+                    <nav>
+                        <ul class="pagination pagination-sm mb-0">
+
+                            @* ── Önceki ── *@
+                            <li class="page-item @(ViewBag.Sayfa == 1 ? "disabled" : "")">
+                                <a class="page-link" asp-action="Index" asp-route-arama="@ViewBag.Arama"
+                                   asp-route-durum="@ViewBag.SeciliDurum" asp-route-islem="@ViewBag.SeciliIslem"
+                                   asp-route-sayfa="@(ViewBag.Sayfa - 1)">‹</a>
+                            </li>
+
+                            @* ── Sayfa numaraları ── *@
+                            @for (int i = 1; i <= ViewBag.ToplamSayfa; i++)
+                            {
+                                <li class="page-item @(i == ViewBag.Sayfa ? "active" : "")">
+                                    <a class="page-link" asp-action="Index" asp-route-arama="@ViewBag.Arama"
+                                       asp-route-durum="@ViewBag.SeciliDurum" asp-route-islem="@ViewBag.SeciliIslem"
+                                       asp-route-sayfa="@i">@i</a>
+                                </li>
+                            }
+
+                            @* ── Sonraki ── *@
+                            <li class="page-item @(ViewBag.Sayfa == ViewBag.ToplamSayfa ? "disabled" : "")">
+                                <a class="page-link" asp-action="Index" asp-route-arama="@ViewBag.Arama"
+                                   asp-route-durum="@ViewBag.SeciliDurum" asp-route-islem="@ViewBag.SeciliIslem"
+                                   asp-route-sayfa="@(ViewBag.Sayfa + 1)">›</a>
+                            </li>
+
+                        </ul>
+                    </nav>
+                }
+            </div>
+        }
+    </div>
+</div>

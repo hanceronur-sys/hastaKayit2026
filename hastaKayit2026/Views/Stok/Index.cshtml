@@ -1,0 +1,223 @@
+@model List<hastaKayit2026.Models.StokModelOzeti>
+@{
+    // ⭐ Aynı sayfa iki modda çalışır:
+    //    - Cihazlar == null → model bazında özet listesi
+    //    - Cihazlar != null → seçilen modelin cihazları (seri numaralarıyla)
+    var cihazlar = ViewBag.Cihazlar as List<hastaKayit2026.Models.Stok>;
+    bool modelSecili = cihazlar != null;
+
+    ViewData["Title"] = modelSecili ? $"{ViewBag.MarkaAd} {ViewBag.ModelAd}" : "Stok";
+}
+
+@if (modelSecili)
+{
+    // ══════════════════════════════════════════════════
+    //  MOD 2: SEÇİLEN MODELİN CİHAZLARI
+    // ══════════════════════════════════════════════════
+
+    // Liste zaten bellekte; controller sadece "Stokta" olanları gönderiyor
+    int stoktaAdet = cihazlar!.Sum(s => s.CihazAdet);
+
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body d-flex flex-wrap gap-4 align-items-center">
+            <div>
+                <div class="text-muted small">Marka</div>
+                <div class="fw-semibold">@ViewBag.MarkaAd</div>
+            </div>
+            <div>
+                <div class="text-muted small">Model</div>
+                <div class="fw-semibold">@ViewBag.ModelAd</div>
+            </div>
+            <div>
+                <div class="text-muted small">Stoktaki adet</div>
+                <div class="fw-semibold fs-5">@stoktaAdet</div>
+            </div>
+            <div class="ms-auto">
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left"></i> Modellere dön
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <span class="fw-semibold">Cihazlar (@cihazlar!.Count)</span>
+            <a asp-action="Create" class="btn btn-primary btn-sm">
+                <i class="bi bi-plus-lg"></i> Yeni cihaz ekle
+            </a>
+        </div>
+
+        <div class="card-body p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Seri numarası</th>
+                        <th class="text-center">Adet</th>
+                        <th>Tedarikçi</th>
+                        <th>Durum</th>
+                        <th>Kayıt</th>
+                        <th>Son güncelleme</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in cihazlar)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@s.StokId" class="text-decoration-none">
+                                    <code>@s.SeriNumarasi</code>
+                                </a>
+                            </td>
+                            <td class="text-center">@s.CihazAdet</td>
+                            <td class="small">@s.TedarikciAdi</td>
+                            <td><span class="badge bg-@s.DurumRenk">@s.DurumAdi</span></td>
+                            <td class="small text-muted">@s.CreatedDate.ToString("dd.MM.yyyy")</td>
+                            <td class="small text-muted">@(s.UpdatedDate?.ToString("dd.MM.yyyy") ?? "-")</td>
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Details" asp-route-id="@s.StokId" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a asp-action="Edit" asp-route-id="@s.StokId" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@s.StokId" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else
+{
+    // ══════════════════════════════════════════════════
+    //  MOD 1: MODEL BAZINDA ÖZET
+    // ══════════════════════════════════════════════════
+
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body">
+
+            @* ⭐ Arama = GET (paylaşılabilir adres), kaydetme = POST *@
+            <form method="get" asp-action="Index" class="row g-2 align-items-end">
+
+                <div class="col-md-6">
+                    <label class="form-label small text-muted">Ara</label>
+                    <input type="text" name="arama" value="@ViewBag.Arama" class="form-control form-control-sm"
+                           placeholder="Marka, model, seri no veya tedarikçi" />
+                </div>
+
+                <div class="col-md-6">
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        <i class="bi bi-search"></i> Ara
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Temizle</a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <span class="fw-semibold">Stoktaki cihazlar (@ViewBag.ToplamCihaz)</span>
+            <div class="d-flex gap-2">
+                <a asp-action="CsvIndir" asp-route-arama="@ViewBag.Arama"
+                   class="btn btn-outline-success btn-sm" title="Listeyi CSV olarak indir">
+                    <i class="bi bi-filetype-csv"></i> CSV indir
+                </a>
+                <a asp-action="Create" class="btn btn-primary btn-sm">
+                    <i class="bi bi-plus-lg"></i> Yeni cihaz ekle
+                </a>
+            </div>
+        </div>
+
+        <div class="card-body p-0">
+            @if (Model.Count == 0)
+            {
+                <div class="text-center text-muted py-5">
+                    <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                    <p class="mb-3">Gösterilecek cihaz yok.</p>
+                    <a asp-action="Create" class="btn btn-sm btn-primary">Yeni cihaz ekle</a>
+                </div>
+            }
+            else
+            {
+                @* ⭐ Her satır bir MODEL. Seri numaraları burada yok;
+                   modele tıklayınca aynı sayfada o modelin cihazları listelenir. *@
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Marka</th>
+                            <th>Model</th>
+                            <th class="text-center">Stoktaki adet</th>
+                            <th class="text-end">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var m in Model)
+                        {
+                            <tr>
+                                <td>@m.MarkaAd</td>
+                                <td>
+                                    <a asp-action="Index" asp-route-markaAd="@m.MarkaAd" asp-route-modelAd="@m.ModelAd"
+                                       class="fw-semibold text-decoration-none">
+                                        @m.ModelAd
+                                    </a>
+                                    <div class="text-muted small">@m.CihazSayisi kayıt</div>
+                                </td>
+                                <td class="text-center fs-5 fw-semibold">@m.ToplamAdet</td>
+                                <td class="text-end text-nowrap">
+                                    <a asp-action="Index" asp-route-markaAd="@m.MarkaAd" asp-route-modelAd="@m.ModelAd"
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-list-ul"></i> Cihazlar
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                <div class="d-flex justify-content-between align-items-center p-3">
+
+                    <div class="text-muted small">
+                        Stokta toplam <strong>@ViewBag.ToplamCihaz</strong> cihaz
+                        @if (ViewBag.ToplamSayfa > 0)
+                        {
+                            <span>| Sayfa @ViewBag.Sayfa / @ViewBag.ToplamSayfa</span>
+                        }
+                    </div>
+
+                    @if (ViewBag.ToplamSayfa > 1)
+                    {
+                        @* Filtreler her bağlantıda taşınır — yoksa sayfa değişince kaybolur *@
+                        <nav>
+                            <ul class="pagination pagination-sm mb-0">
+                                <li class="page-item @(ViewBag.Sayfa == 1 ? "disabled" : "")">
+                                    <a class="page-link" asp-action="Index" asp-route-arama="@ViewBag.Arama"
+                                       asp-route-sayfa="@(ViewBag.Sayfa - 1)">‹</a>
+                                </li>
+
+                                @for (int i = 1; i <= ViewBag.ToplamSayfa; i++)
+                                {
+                                    <li class="page-item @(i == ViewBag.Sayfa ? "active" : "")">
+                                        <a class="page-link" asp-action="Index" asp-route-arama="@ViewBag.Arama"
+                                           asp-route-sayfa="@i">@i</a>
+                                    </li>
+                                }
+
+                                <li class="page-item @(ViewBag.Sayfa == ViewBag.ToplamSayfa ? "disabled" : "")">
+                                    <a class="page-link" asp-action="Index" asp-route-arama="@ViewBag.Arama"
+                                       asp-route-sayfa="@(ViewBag.Sayfa + 1)">›</a>
+                                </li>
+                            </ul>
+                        </nav>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+}

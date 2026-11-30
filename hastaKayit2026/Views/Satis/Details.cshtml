@@ -1,0 +1,112 @@
+@model hastaKayit2026.Models.Satis
+@{
+    ViewData["Title"] = "Satış Detayı";
+}
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-body border-bottom">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-circle bg-primary text-white d-flex
+                                align-items-center justify-content-center"
+                         style="width: 56px; height: 56px; font-size: 1.5rem;">
+                        <i class="bi bi-cart-check"></i>
+                    </div>
+                    <div>
+                        <h5 class="mb-1">@Model.ToplamTutar.ToString("C2")</h5>
+                        <span class="badge bg-@Model.OdemeYontemiRenk">@Model.OdemeYontemiAdi</span>
+                        <span class="badge bg-secondary">@Model.CihazYonAdi</span>
+                        <div class="text-muted small mt-1">@Model.SatisTarihi.ToString("dd MMMM yyyy")</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <h6 class="text-muted mb-3">Hasta ve cihaz</h6>
+                <dl class="row mb-4">
+                    <dt class="col-sm-4 fw-normal text-muted">Hasta</dt>
+                    <dd class="col-sm-8">
+                        <a asp-controller="Hasta" asp-action="Details" asp-route-id="@Model.HastaId">@Model.Hasta?.TamAd</a>
+                    </dd>
+                    <dt class="col-sm-4 fw-normal text-muted">@(Model.IkinciStokId.HasValue ? "Sağ kulak cihazı" : "Cihaz")</dt>
+                    <dd class="col-sm-8">
+                        <a asp-controller="Stok" asp-action="Details" asp-route-id="@Model.StokId">@Model.Stok?.TamAd</a>
+                        <code class="ms-1">@Model.Stok?.SeriNumarasi</code>
+                    </dd>
+                    @if (Model.IkinciStokId.HasValue)
+                    {
+                        <dt class="col-sm-4 fw-normal text-muted">Sol kulak cihazı</dt>
+                        <dd class="col-sm-8">
+                            <a asp-controller="Stok" asp-action="Details" asp-route-id="@Model.IkinciStokId">@Model.IkinciStok?.TamAd</a>
+                            <code class="ms-1">@Model.IkinciStok?.SeriNumarasi</code>
+                        </dd>
+                    }
+                    <dt class="col-sm-4 fw-normal text-muted">Adet</dt>
+                    <dd class="col-sm-8">@Model.SatisAdet</dd>
+                    <dt class="col-sm-4 fw-normal text-muted">Sigorta kurumu</dt>
+                    <dd class="col-sm-8">@Model.SigortaKurumAdi</dd>
+                    <dt class="col-sm-4 fw-normal text-muted">Teslim tarihi</dt>
+                    <dd class="col-sm-8">@Model.TeslimTarihi.ToString("dd MMMM yyyy")</dd>
+                </dl>
+
+                <h6 class="text-muted mb-3">Fiyat hesabı</h6>
+                <table class="table table-sm mb-4" style="max-width: 420px;">
+                    <tr><td class="text-muted">Liste fiyatı</td><td class="text-end">@Model.ListeFiyati.ToString("C2")</td></tr>
+                    <tr><td class="text-muted">− SGK ödemesi</td><td class="text-end">@Model.SGKOdemesi.ToString("C2")</td></tr>
+                    <tr><td>= Satış fiyatı</td><td class="text-end">@Model.SatisFiyati.ToString("C2")</td></tr>
+                    <tr><td class="text-muted">− İndirim (%@Model.IndirimYuzde.ToString("0.##"))</td><td class="text-end">@Model.IndirimTL.ToString("C2")</td></tr>
+                    <tr><td class="text-muted">× Adet</td><td class="text-end">@Model.SatisAdet</td></tr>
+                    <tr class="fw-semibold"><td>= Toplam tutar</td><td class="text-end">@Model.ToplamTutar.ToString("C2")</td></tr>
+                </table>
+
+                <h6 class="text-muted mb-3">Ödeme dağılımı</h6>
+                <table class="table table-sm mb-4" style="max-width: 420px;">
+                    @if (Model.NakitTutar > 0)
+                    {
+                        <tr><td class="text-muted"><i class="bi bi-cash"></i> Nakit</td><td class="text-end">@Model.NakitTutar.ToString("C2")</td></tr>
+                    }
+                    @if (Model.KrediKartiTutar > 0)
+                    {
+                        <tr><td class="text-muted"><i class="bi bi-credit-card"></i> Kredi kartı</td><td class="text-end">@Model.KrediKartiTutar.ToString("C2")</td></tr>
+                    }
+                    @if (Model.HesapTutar > 0)
+                    {
+                        <tr><td class="text-muted"><i class="bi bi-journal-text"></i> Hesap</td><td class="text-end">@Model.HesapTutar.ToString("C2")</td></tr>
+                    }
+                    <tr class="fw-semibold"><td>= Ödenen toplam</td><td class="text-end">@Model.OdenenToplam.ToString("C2")</td></tr>
+                </table>
+
+                <h6 class="text-muted mb-3">Diğer</h6>
+                <dl class="row mb-4">
+                    <dt class="col-sm-4 fw-normal text-muted">İcmal</dt>
+                    <dd class="col-sm-8">@(Model.Icmal ?? "-")</dd>
+                </dl>
+
+                <h6 class="text-muted mb-3">Kayıt bilgileri</h6>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 fw-normal text-muted">Kayıt tarihi</dt>
+                    <dd class="col-sm-8">@Model.CreatedDate.ToString("dd.MM.yyyy HH:mm")</dd>
+                    <dt class="col-sm-4 fw-normal text-muted">Son güncelleme</dt>
+                    <dd class="col-sm-8">
+                        @(Model.UpdatedDate?.ToString("dd.MM.yyyy HH:mm") ?? "Henüz güncellenmemiş")
+                    </dd>
+                </dl>
+            </div>
+
+            <div class="card-footer bg-white">
+                <a asp-action="Edit" asp-route-id="@Model.SatisId" class="btn btn-primary btn-sm">
+                    <i class="bi bi-pencil"></i> Düzenle
+                </a>
+                <a asp-action="Delete" asp-route-id="@Model.SatisId" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-trash"></i> Sil
+                </a>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left"></i> Listeye dön
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>

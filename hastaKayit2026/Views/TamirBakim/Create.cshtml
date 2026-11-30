@@ -1,0 +1,108 @@
+@model hastaKayit2026.Models.TamirBakim
+@{
+    ViewData["Title"] = "Yeni tamir bakım kaydı";
+}
+
+<div class="row">
+    <div class="col-lg-10">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <h6 class="text-muted mb-3">Hasta</h6>
+
+                    <partial name="_HastaSecimi" model="Model" />
+
+                    <hr class="my-4" />
+                    <h6 class="text-muted mb-3">Cihaz</h6>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="StokId" class="form-label"></label>
+                            <select asp-for="StokId" asp-items="ViewBag.Stoklar" class="form-select">
+                                <option value="">-- Stokta kaydı yok  --</option>
+                            </select>
+                            <span asp-validation-for="StokId" class="text-danger small"></span>
+                            <div class="form-text">Stoktan seçerseniz marka, model ve seri no stoktan alınır.</div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="MarkaAd" class="form-label"></label>
+                            <input asp-for="MarkaAd" class="form-control" />
+                            <span asp-validation-for="MarkaAd" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="ModelAd" class="form-label"></label>
+                            <input asp-for="ModelAd" class="form-control" />
+                            <span asp-validation-for="ModelAd" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="SeriNumarasi" class="form-label"></label>
+                            <input asp-for="SeriNumarasi" class="form-control" />
+                            <span asp-validation-for="SeriNumarasi" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+                    <h6 class="text-muted mb-3">Servis bilgileri</h6>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="ServisFirmasi" class="form-label"></label>
+                            <input asp-for="ServisFirmasi" class="form-control" />
+                            <span asp-validation-for="ServisFirmasi" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="Durum" class="form-label"></label>
+                            <select asp-for="Durum" asp-items="SecimListeleri.Durumlar()" class="form-select"></select>
+                            <span asp-validation-for="Durum" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="TamirBakimFiyati" class="form-label"></label>
+                            <input asp-for="TamirBakimFiyati" type="number" step="0.01" min="0" class="form-control"
+                                   value="@Model.TamirBakimFiyati.ToString(CultureInfo.InvariantCulture)" />
+                            <span asp-validation-for="TamirBakimFiyati" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ArizaAciklamasi" class="form-label"></label>
+                        <textarea asp-for="ArizaAciklamasi" class="form-control" rows="2"></textarea>
+                        <span asp-validation-for="ArizaAciklamasi" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="TamirBakimIslemi" class="form-label"></label>
+                        <input asp-for="TamirBakimIslemi" class="form-control" placeholder="Ör: Hoparlör değişimi" />
+                        <span asp-validation-for="TamirBakimIslemi" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="YapilanIslem" class="form-label"></label>
+                        <textarea asp-for="YapilanIslem" class="form-control" rows="2"></textarea>
+                        <span asp-validation-for="YapilanIslem" class="text-danger small"></span>
+                    </div>
+
+                    <hr />
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg"></i> Kaydı aç
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    @* Veri bloğu: tarayıcı bunu çalıştırmaz, tamir-form.js okur (Json.Serialize < > & karakterlerini kaçırır) *@
+    <script type="application/json" id="stokBilgileri">@Json.Serialize((object)ViewBag.StokBilgileri)</script>
+    <script src="~/js/tamir-form.js" asp-append-version="true"></script>
+}

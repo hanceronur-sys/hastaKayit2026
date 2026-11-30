@@ -1,0 +1,57 @@
+@model hastaKayit2026.Models.SifreDegistirViewModel
+@{
+    ViewData["Title"] = "Şifre değiştir";
+}
+
+<div class="row">
+    <div class="col-lg-6 col-xl-5">
+        <div class="card">
+            <div class="card-header bg-white fw-semibold">
+                <i class="bi bi-key"></i> Hesap şifrenizi değiştirin
+            </div>
+            <div class="card-body p-4">
+
+                <form asp-controller="Sifre" asp-action="Index" method="post">
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="MevcutSifre" class="form-label"></label>
+                        <input asp-for="MevcutSifre" class="form-control"
+                               autocomplete="current-password" autofocus />
+                        <span asp-validation-for="MevcutSifre" class="text-danger small"></span>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="mb-3">
+                        <label asp-for="YeniSifre" class="form-label"></label>
+                        <input asp-for="YeniSifre" class="form-control"
+                               autocomplete="new-password" />
+                        <span asp-validation-for="YeniSifre" class="text-danger small"></span>
+                        <div class="form-text">En az 8 karakter.</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="YeniSifreTekrar" class="form-label"></label>
+                        <input asp-for="YeniSifreTekrar" class="form-control"
+                               autocomplete="new-password" />
+                        <span asp-validation-for="YeniSifreTekrar" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Şifreyi değiştir</button>
+                        <a asp-controller="Home" asp-action="Index"
+                           class="btn btn-outline-secondary">Vazgeç</a>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,134 @@
+@model hastaKayit2026.Models.Hasta
+@{
+    ViewData["Title"] = "Yeni hasta ekle";
+}
+
+<div class="row">
+    <div class="col-lg-10">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <h6 class="text-muted mb-3">Kişisel bilgiler</h6>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="HastaAd" class="form-label"></label>
+                            <input asp-for="HastaAd" class="form-control" autofocus />
+                            <span asp-validation-for="HastaAd" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="HastaSoyad" class="form-label"></label>
+                            <input asp-for="HastaSoyad" class="form-control" />
+                            <span asp-validation-for="HastaSoyad" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="HastaDogumTarihi" class="form-label"></label>
+                            <input asp-for="HastaDogumTarihi" type="date" class="form-control" />
+                            <span asp-validation-for="HastaDogumTarihi" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="HastaCinsiyet" class="form-label"></label>
+                            <div>
+                                
+                                @foreach (var c in SecimListeleri.Cinsiyetler())
+                                {
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio"
+                                               asp-for="HastaCinsiyet" value="@c.Value" id="@("cinsiyet" + c.Value)" />
+                                        <label class="form-check-label" for="@("cinsiyet" + c.Value)">@c.Text</label>
+                                    </div>
+                                }
+                            </div>
+                            <span asp-validation-for="HastaCinsiyet" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="HastaTc" class="form-label"></label>
+                            <input asp-for="HastaTc" class="form-control" maxlength="11"
+                                   placeholder="11 haneli TC kimlik numarası" />
+                            <span asp-validation-for="HastaTc" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+                    <h6 class="text-muted mb-3">İletişim bilgileri</h6>
+
+                    <div class="mb-3">
+                        <label asp-for="HastaAdres" class="form-label"></label>
+                        <textarea asp-for="HastaAdres" class="form-control" rows="2"></textarea>
+                        <span asp-validation-for="HastaAdres" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="HastaTelefon" class="form-label"></label>
+                            <input asp-for="HastaTelefon" class="form-control"
+                                   placeholder="05321234567" />
+                            <span asp-validation-for="HastaTelefon" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="HastaEposta" class="form-label"></label>
+                            <input asp-for="HastaEposta" class="form-control"
+                                   placeholder="@("ad.soyad@ornek.com (isteğe bağlı)")" />
+                            <span asp-validation-for="HastaEposta" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+                    <h6 class="text-muted mb-3">İşlem ve cihaz bilgileri</h6>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="HastaIslem" class="form-label"></label>
+                            <select asp-for="HastaIslem" asp-items="SecimListeleri.HastaIslemleri()" class="form-select"></select>
+                            <span asp-validation-for="HastaIslem" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Durum" class="form-label"></label>
+                            <select asp-for="Durum" asp-items="SecimListeleri.Durumlar()" class="form-select"></select>
+                            <span asp-validation-for="Durum" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="VerilenCihaz" class="form-label"></label>
+                        <input asp-for="VerilenCihaz" class="form-control" placeholder="İsteğe bağlı" />
+                        <span asp-validation-for="VerilenCihaz" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="BizeNasilUlastiniz" class="form-label"></label>
+                        <select asp-for="BizeNasilUlastiniz" asp-items="SecimListeleri.UlasimKanallari()" class="form-select">
+                            <option value="">-- Seçin --</option>
+                        </select>
+                        <span asp-validation-for="BizeNasilUlastiniz" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Aciklama" class="form-label"></label>
+                        <textarea asp-for="Aciklama" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="Aciklama" class="text-danger small"></span>
+                    </div>
+
+                    <hr />
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg"></i> Hastayı kaydet
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

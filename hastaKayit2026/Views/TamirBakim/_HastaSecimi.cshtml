@@ -1,0 +1,53 @@
+@model hastaKayit2026.Models.TamirBakim
+
+@* ═══════════ HASTA SEÇİMİ (Create + Edit ortak) ═══════════
+   Kayıtlı hasta → listeden seçilir.
+   Dışarıdan hasta → hasta kaydı açmadan ad soyad + telefon yazılır.
+   Hangi alanların zorunlu olduğunu sunucu (HastaKontrolAsync) denetler. *@
+
+<div class="mb-3">
+    <div class="btn-group" role="group" aria-label="Hasta türü">
+        <input type="radio" class="btn-check" name="DisaridanMi" id="hastaTipiKayitli" value="false"
+               @(Model.DisaridanMi ? "" : "checked") />
+        <label class="btn btn-outline-primary" for="hastaTipiKayitli">
+            <i class="bi bi-person-check"></i> Kayıtlı hasta
+        </label>
+
+        <input type="radio" class="btn-check" name="DisaridanMi" id="hastaTipiDisaridan" value="true"
+               @(Model.DisaridanMi ? "checked" : "") />
+        <label class="btn btn-outline-primary" for="hastaTipiDisaridan">
+            <i class="bi bi-person-plus"></i> Dışarıdan hasta
+        </label>
+    </div>
+</div>
+
+<div id="kayitliHastaAlani" class="row @(Model.DisaridanMi ? "d-none" : "")">
+    <div class="col-md-6 mb-3">
+        <label asp-for="HastaId" class="form-label"></label>
+        <select asp-for="HastaId" asp-items="ViewBag.Hastalar" class="form-select">
+            <option value="">-- Hasta seçin --</option>
+        </select>
+        <span asp-validation-for="HastaId" class="text-danger small"></span>
+    </div>
+</div>
+
+<div id="disHastaAlani" class="row @(Model.DisaridanMi ? "" : "d-none")">
+    <div class="col-md-6 mb-3">
+        <label asp-for="DisHastaAdSoyad" class="form-label"></label>
+        <input asp-for="DisHastaAdSoyad" class="form-control" placeholder="Ör: Ayşe Demir" />
+        <span asp-validation-for="DisHastaAdSoyad" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="DisHastaTelefon" class="form-label"></label>
+        <input asp-for="DisHastaTelefon" class="form-control" placeholder="05xx xxx xx xx" />
+        <span asp-validation-for="DisHastaTelefon" class="text-danger small"></span>
+    </div>
+    <div class="col-12 mb-3">
+        <div class="form-text mt-0">
+            <i class="bi bi-info-circle"></i>
+            Hasta sistemde kayıtlı değil; bilgileri yalnızca bu tamir kaydında tutulur.
+        </div>
+    </div>
+</div>
+
+@* Alanlar arası geçiş betiği: wwwroot/js/tamir-form.js *@

@@ -1,0 +1,83 @@
+@model hastaKayit2026.Models.Randevu
+@{
+    ViewData["Title"] = "Randevuyu düzenle";
+}
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <form asp-action="Edit" method="post">
+
+                    @* Sadece id taşınıyor — CreatedDate ve AktifMi veritabanından okunur *@
+                    <input type="hidden" asp-for="RandevuId" />
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="HastaId" class="form-label"></label>
+                        <select asp-for="HastaId" asp-items="ViewBag.Hastalar" class="form-select">
+                            <option value="">-- Hasta seçin --</option>
+                        </select>
+                        <span asp-validation-for="HastaId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="RandevuTarihi" class="form-label"></label>
+                            @* ⭐ min: controller'dan gelir (bugün; geçmiş randevuda kendi tarihi) *@
+                            <input asp-for="RandevuTarihi" type="date" class="form-control"
+                                   min="@ViewBag.MinTarih" />
+                            <span asp-validation-for="RandevuTarihi" class="text-danger small"></span>
+                            <div class="form-text">Geçmiş tarihe randevu verilemez.</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="RandevuSaati" class="form-label"></label>
+                            <input asp-for="RandevuSaati" type="time" asp-format="{0:hh\:mm}" class="form-control" />
+                            <span asp-validation-for="RandevuSaati" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="RandevuIslem" class="form-label"></label>
+                            <select asp-for="RandevuIslem" asp-items="SecimListeleri.RandevuIslemleri()" class="form-select"></select>
+                            <span asp-validation-for="RandevuIslem" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Durum" class="form-label"></label>
+                            <select asp-for="Durum" asp-items="SecimListeleri.Durumlar()" class="form-select"></select>
+                            <span asp-validation-for="Durum" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Aciklama" class="form-label"></label>
+                        <textarea asp-for="Aciklama" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="Aciklama" class="text-danger small"></span>
+                    </div>
+
+                    <div class="text-muted small mb-3">
+                        <i class="bi bi-clock-history"></i>
+                        Kayıt: @Model.CreatedDate.ToString("dd.MM.yyyy HH:mm")
+                        @if (Model.UpdatedDate.HasValue)
+                        {
+                            <span> | Güncelleme: @Model.UpdatedDate.Value.ToString("dd.MM.yyyy HH:mm")</span>
+                        }
+                    </div>
+
+                    <hr />
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg"></i> Değişiklikleri kaydet
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

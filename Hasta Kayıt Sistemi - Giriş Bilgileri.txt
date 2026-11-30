@@ -1,0 +1,7 @@
+Onur Hançerli - Bitirme Projesi
+
+Hasta Kayıt Sistemi
+
+Kullanıcı Adı: admin
+
+Şifre : hks12345

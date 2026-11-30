@@ -1,0 +1,94 @@
+@model hastaKayit2026.Models.TamirBakim
+@{
+    ViewData["Title"] = "Tamir Bakım Detayı";
+}
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-body border-bottom">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-circle bg-primary text-white d-flex
+                                align-items-center justify-content-center"
+                         style="width: 56px; height: 56px; font-size: 1.5rem;">
+                        <i class="bi bi-tools"></i>
+                    </div>
+                    <div>
+                        <h5 class="mb-1">@Model.CihazAdi</h5>
+                        <span class="badge bg-@Model.DurumRenk">@Model.DurumAdi</span>
+                        <div class="text-muted small mt-1">Seri no: <code>@Model.SeriNumarasi</code></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <h6 class="text-muted mb-3">Hasta ve cihaz</h6>
+                <dl class="row mb-4">
+                    <dt class="col-sm-4 fw-normal text-muted">Hasta</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.HastaId.HasValue)
+                        {
+                            <a asp-controller="Hasta" asp-action="Details" asp-route-id="@Model.HastaId">@Model.Hasta?.TamAd</a>
+                        }
+                        else
+                        {
+                            @Model.DisHastaAdSoyad
+                            <span class="badge bg-warning text-dark ms-1">dışarıdan</span>
+                        }
+                    </dd>
+                    <dt class="col-sm-4 fw-normal text-muted">Telefon</dt>
+                    <dd class="col-sm-8">@(Model.HastaGorunenTelefon ?? "—")</dd>
+                    <dt class="col-sm-4 fw-normal text-muted">Stok bağlantısı</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.Stok != null)
+                        {
+                            <a asp-controller="Stok" asp-action="Details" asp-route-id="@Model.StokId">@Model.Stok.TamAd</a>
+                        }
+                        else
+                        {
+                            <span class="text-muted">Yok (cihaz bizden alınmamış)</span>
+                        }
+                    </dd>
+                </dl>
+
+                <h6 class="text-muted mb-3">Servis</h6>
+                <dl class="row mb-4">
+                    <dt class="col-sm-4 fw-normal text-muted">Servis firması</dt>
+                    <dd class="col-sm-8">@Model.ServisFirmasi</dd>
+                    <dt class="col-sm-4 fw-normal text-muted">Arıza açıklaması</dt>
+                    <dd class="col-sm-8">@(Model.ArizaAciklamasi ?? "-")</dd>
+                    <dt class="col-sm-4 fw-normal text-muted">Tamir bakım işlemi</dt>
+                    <dd class="col-sm-8">@(Model.TamirBakimIslemi ?? "-")</dd>
+                    <dt class="col-sm-4 fw-normal text-muted">Yapılan işlem</dt>
+                    <dd class="col-sm-8">@(Model.YapilanIslem ?? "-")</dd>
+                    <dt class="col-sm-4 fw-normal text-muted">Fiyat</dt>
+                    <dd class="col-sm-8 fw-semibold">@Model.TamirBakimFiyati.ToString("C2")</dd>
+                </dl>
+
+                <h6 class="text-muted mb-3">Kayıt bilgileri</h6>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 fw-normal text-muted">Kayıt tarihi</dt>
+                    <dd class="col-sm-8">@Model.CreatedDate.ToString("dd.MM.yyyy HH:mm")</dd>
+                    <dt class="col-sm-4 fw-normal text-muted">Son güncelleme</dt>
+                    <dd class="col-sm-8">
+                        @(Model.UpdatedDate?.ToString("dd.MM.yyyy HH:mm") ?? "Henüz güncellenmemiş")
+                    </dd>
+                </dl>
+            </div>
+
+            <div class="card-footer bg-white">
+                <a asp-action="Edit" asp-route-id="@Model.TamirBakimId" class="btn btn-primary btn-sm">
+                    <i class="bi bi-pencil"></i> Düzenle
+                </a>
+                <a asp-action="Delete" asp-route-id="@Model.TamirBakimId" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-trash"></i> Sil
+                </a>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left"></i> Listeye dön
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>

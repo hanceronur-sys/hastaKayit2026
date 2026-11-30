@@ -1,0 +1,263 @@
+﻿@model hastaKayit2026.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Panel";
+}
+
+@* ═══════════ ÜST KARTLAR ═══════════ *@
+<div class="row g-3 mb-4">
+
+    <div class="col-sm-6 col-xl-3">
+        <a asp-controller="Hasta" asp-action="Index" class="text-decoration-none">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small">Toplam hasta</div>
+                        <div class="fs-3 fw-bold text-dark">@Model.HastaSayisi</div>
+                    </div>
+                    <i class="bi bi-people fs-1 text-primary opacity-25"></i>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <a asp-controller="Randevu" asp-action="Index" class="text-decoration-none">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small">Bekleyen randevu</div>
+                        <div class="fs-3 fw-bold text-dark">@Model.BekleyenRandevuSayisi</div>
+                    </div>
+                    <i class="bi bi-calendar-check fs-1 text-secondary opacity-25"></i>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <a asp-controller="Stok" asp-action="Index" class="text-decoration-none">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small">Stoktaki cihaz</div>
+                        <div class="fs-3 fw-bold text-dark">@Model.StoktakiCihazSayisi</div>
+                    </div>
+                    <i class="bi bi-box-seam fs-1 text-success opacity-25"></i>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <a asp-controller="TamirBakim" asp-action="Index" class="text-decoration-none">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small">Açık tamir / bakım</div>
+                        <div class="fs-3 fw-bold text-dark">@Model.AcikTamirBakimSayisi</div>
+                    </div>
+                    <i class="bi bi-tools fs-1 text-warning opacity-25"></i>
+                </div>
+            </div>
+        </a>
+    </div>
+
+</div>
+
+
+@* ═══════════ BUGÜN UYARISI ═══════════ *@
+@if (Model.BugunkuRandevuSayisi > 0)
+{
+    <div class="alert alert-warning">
+        <i class="bi bi-calendar-event"></i>
+        Bugün <strong>@Model.BugunkuRandevuSayisi randevu</strong> var.
+    </div>
+}
+
+
+<div class="row g-3 mb-3">
+
+    @* ═══════════ YAKLAŞAN RANDEVULAR ═══════════ *@
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Yaklaşan randevular</div>
+            <div class="card-body p-0">
+                @if (Model.YaklasanRandevular.Count == 0)
+                {
+                    <p class="text-muted small p-3 mb-0">Bekleyen randevu yok.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var r in Model.YaklasanRandevular)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <a asp-controller="Randevu" asp-action="Details" asp-route-id="@r.RandevuId"
+                                       class="text-decoration-none small fw-semibold">
+                                        @r.HastaTamAd
+                                    </a>
+                                    <div>
+                                        <span class="badge bg-@r.IslemRenk" style="font-size: .65rem;">@r.IslemAdi</span>
+                                    </div>
+                                </div>
+                                <span class="small @(r.BugunMu ? "text-danger fw-semibold" : "text-muted")">
+                                    @r.RandevuZamani.ToString("dd.MM HH:mm")
+                                </span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+
+    @* ═══════════ SON EKLENEN HASTALAR ═══════════ *@
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Son eklenen hastalar</div>
+            <div class="card-body p-0">
+                @if (Model.SonEklenenHastalar.Count == 0)
+                {
+                    <p class="text-muted small p-3 mb-0">Henüz hasta yok.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var h in Model.SonEklenenHastalar)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <a asp-controller="Hasta" asp-action="Details" asp-route-id="@h.HastaId"
+                                       class="text-decoration-none small fw-semibold">
+                                        @h.TamAd
+                                    </a>
+                                    <div class="text-muted" style="font-size: .75rem;">
+                                        @(h.VerilenCihaz ?? "Cihaz yok")
+                                    </div>
+                                </div>
+                                <span class="small text-muted">@h.CreatedDate.ToString("dd.MM.yyyy")</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<div class="row g-3">
+
+    @* ═══════════ AYLIK SATIŞLAR ═══════════ *@
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">
+                Son 6 ay satışlar
+                @* ⭐ Sadece son 6 ayın toplamı (tüm zamanların toplamı üst kartta) *@
+                <span class="text-muted small fw-normal">(toplam @Model.SatisDagilimlari.Sum(s => s.SatisSayisi) adet)</span>
+            </div>
+            <div class="card-body">
+                @if (Model.SatisDagilimlari.Count == 0)
+                {
+                    <p class="text-muted small mb-0">Son 6 ayda satış yok.</p>
+                }
+                else
+                {
+                    <table class="table table-sm small mb-0">
+                        <thead>
+                            <tr><th>Ay</th><th class="text-end">Adet</th><th class="text-end">Tutar</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var s in Model.SatisDagilimlari)
+                            {
+                                <tr>
+                                    <td>@s.AyAdi</td>
+                                    <td class="text-end">@s.SatisSayisi</td>
+                                    <td class="text-end">@s.ToplamTutar.ToString("N2") ₺</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr class="fw-semibold">
+                                <td>Toplam</td>
+                                <td class="text-end">@Model.SatisDagilimlari.Sum(s => s.SatisSayisi)</td>
+                                <td class="text-end">@Model.SatisDagilimlari.Sum(s => s.ToplamTutar).ToString("N2") ₺</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+
+    @* ═══════════ RANDEVU DAĞILIMI ═══════════ *@
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Randevu işlemleri</div>
+            <div class="card-body">
+                @if (Model.RandevuDagilimlari.Count == 0)
+                {
+                    <p class="text-muted small mb-0">Henüz randevu yok.</p>
+                }
+                else
+                {
+                    @foreach (var r in Model.RandevuDagilimlari)
+                    {
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span class="badge bg-@r.Renk">@r.IslemAdi</span>
+                                <span class="text-muted">@r.TamamlananRandevu / @r.ToplamRandevu tamamlandı</span>
+                            </div>
+                            <div class="progress" style="height: 6px;">
+                                <div class="progress-bar bg-@r.Renk" style="width: @r.Yuzde%;"></div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+
+    @* ═══════════ STOK + CİNSİYET ═══════════ *@
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Stok ve hasta dağılımı</div>
+            <div class="card-body">
+                <div class="small text-muted mb-1">Stok durumu</div>
+                @if (Model.StokDagilimlari.Count == 0)
+                {
+                    <p class="text-muted small">Stokta kayıt yok.</p>
+                }
+                else
+                {
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        @foreach (var s in Model.StokDagilimlari)
+                        {
+                            <span class="badge bg-@s.Renk">@s.DurumAdi: @s.CihazSayisi</span>
+                        }
+                    </div>
+                }
+
+                <div class="small text-muted mb-1">Cinsiyet</div>
+                @if (Model.CinsiyetDagilimlari.Count == 0)
+                {
+                    <p class="text-muted small mb-0">Henüz hasta yok.</p>
+                }
+                else
+                {
+                    <ul class="list-unstyled small mb-0">
+                        @foreach (var c in Model.CinsiyetDagilimlari)
+                        {
+                            <li class="d-flex justify-content-between">
+                                <span>@c.Cinsiyet</span><span class="fw-semibold">@c.HastaSayisi</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+
+</div>

@@ -1,0 +1,91 @@
+@model hastaKayit2026.Models.Hasta
+@{
+    ViewData["Title"] = "Hasta Detayı";
+
+    string basHarfler = "";
+    if (Model.HastaAd.Length > 0) basHarfler += Model.HastaAd[0];
+    if (Model.HastaSoyad.Length > 0) basHarfler += Model.HastaSoyad[0];
+}
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-body border-bottom">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-circle bg-primary text-white d-flex
+                                align-items-center justify-content-center fw-bold"
+                         style="width: 56px; height: 56px; font-size: 1.25rem;">
+                        @basHarfler.ToUpper()
+                    </div>
+                    <div>
+                        <h5 class="mb-1">@Model.TamAd</h5>
+                        @* Rozet renkleri modeldeki ...Renk özelliklerinden geliyor *@
+                        <span class="badge bg-@Model.IslemRenk">@Model.IslemAdi</span>
+                        <span class="badge bg-@Model.DurumRenk">@Model.DurumAdi</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <h6 class="text-muted mb-3">Kişisel bilgiler</h6>
+                <dl class="row mb-4">
+                    <dt class="col-sm-4 fw-normal text-muted">TC kimlik no</dt>
+                    <dd class="col-sm-8">@Model.HastaTc</dd>
+                    <dt class="col-sm-4 fw-normal text-muted">Doğum tarihi</dt>
+                    <dd class="col-sm-8">
+                        @Model.HastaDogumTarihi.ToString("dd MMMM yyyy")
+                        <span class="text-muted">(@Model.Yas yaşında)</span>
+                    </dd>
+                    <dt class="col-sm-4 fw-normal text-muted">Cinsiyet</dt>
+                    <dd class="col-sm-8">@Model.CinsiyetAdi</dd>
+                </dl>
+
+                <h6 class="text-muted mb-3">İletişim</h6>
+                <dl class="row mb-4">
+                    <dt class="col-sm-4 fw-normal text-muted">Telefon</dt>
+                    <dd class="col-sm-8">@Model.HastaTelefon</dd>
+                    <dt class="col-sm-4 fw-normal text-muted">E-posta</dt>
+                    <dd class="col-sm-8">@(Model.HastaEposta ?? "-")</dd>
+                    <dt class="col-sm-4 fw-normal text-muted">Adres</dt>
+                    <dd class="col-sm-8">@Model.HastaAdres</dd>
+                </dl>
+
+                <h6 class="text-muted mb-3">Cihaz ve diğer bilgiler</h6>
+                <dl class="row mb-4">
+                    <dt class="col-sm-4 fw-normal text-muted">Verilen cihaz</dt>
+                    <dd class="col-sm-8">@(Model.VerilenCihaz ?? "-")</dd>
+                    <dt class="col-sm-4 fw-normal text-muted">Satış fiyatı</dt>
+                    <dd class="col-sm-8">@(Model.SatisFiyati?.ToString("C2") ?? "-")</dd>
+                    <dt class="col-sm-4 fw-normal text-muted">Bize nasıl ulaştı?</dt>
+                    <dd class="col-sm-8">@(Model.BizeNasilUlastiniz ?? "-")</dd>
+                    <dt class="col-sm-4 fw-normal text-muted">Açıklama</dt>
+                    <dd class="col-sm-8">@(Model.Aciklama ?? "-")</dd>
+                </dl>
+
+                <h6 class="text-muted mb-3">Kayıt bilgileri</h6>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 fw-normal text-muted">Kayıt tarihi</dt>
+                    <dd class="col-sm-8">@Model.CreatedDate.ToString("dd.MM.yyyy HH:mm")</dd>
+                    <dt class="col-sm-4 fw-normal text-muted">Son güncelleme</dt>
+                    <dd class="col-sm-8">
+                        @(Model.UpdatedDate?.ToString("dd.MM.yyyy HH:mm") ?? "Henüz güncellenmemiş")
+                    </dd>
+                </dl>
+            </div>
+
+            <div class="card-footer bg-white">
+                <a asp-action="Edit" asp-route-id="@Model.HastaId" class="btn btn-primary btn-sm">
+                    <i class="bi bi-pencil"></i> Düzenle
+                </a>
+                <a asp-action="Delete" asp-route-id="@Model.HastaId" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-trash"></i> Sil
+                </a>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left"></i> Listeye dön
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>

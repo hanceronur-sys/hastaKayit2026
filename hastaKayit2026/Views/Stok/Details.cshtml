@@ -1,0 +1,92 @@
+@model hastaKayit2026.Models.Stok
+@{
+    ViewData["Title"] = "Cihaz Detayı";
+}
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm mb-3">
+
+            <div class="card-body border-bottom">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-circle bg-primary text-white d-flex
+                                align-items-center justify-content-center"
+                         style="width: 56px; height: 56px; font-size: 1.5rem;">
+                        <i class="bi bi-box-seam"></i>
+                    </div>
+                    <div>
+                        <h5 class="mb-1">@Model.TamAd</h5>
+                        <span class="badge bg-@Model.DurumRenk">@Model.DurumAdi</span>
+                        <div class="text-muted small mt-1">Seri no: <code>@Model.SeriNumarasi</code></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <h6 class="text-muted mb-3">Cihaz bilgileri</h6>
+                <dl class="row mb-4">
+                    <dt class="col-sm-4 fw-normal text-muted">Marka</dt>
+                    <dd class="col-sm-8">@Model.MarkaAd</dd>
+                    <dt class="col-sm-4 fw-normal text-muted">Model</dt>
+                    <dd class="col-sm-8">@Model.ModelAd</dd>
+                    <dt class="col-sm-4 fw-normal text-muted">Adet</dt>
+                    <dd class="col-sm-8">@Model.CihazAdet</dd>
+                    <dt class="col-sm-4 fw-normal text-muted">Tedarikçi</dt>
+                    <dd class="col-sm-8">@Model.TedarikciAdi</dd>
+                </dl>
+
+                <h6 class="text-muted mb-3">Kayıt bilgileri</h6>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 fw-normal text-muted">Kayıt tarihi</dt>
+                    <dd class="col-sm-8">@Model.CreatedDate.ToString("dd.MM.yyyy HH:mm")</dd>
+                    <dt class="col-sm-4 fw-normal text-muted">Son güncelleme</dt>
+                    <dd class="col-sm-8">
+                        @(Model.UpdatedDate?.ToString("dd.MM.yyyy HH:mm") ?? "Henüz güncellenmemiş")
+                    </dd>
+                </dl>
+            </div>
+
+            <div class="card-footer bg-white">
+                <a asp-action="Edit" asp-route-id="@Model.StokId" class="btn btn-primary btn-sm">
+                    <i class="bi bi-pencil"></i> Düzenle
+                </a>
+                <a asp-action="Delete" asp-route-id="@Model.StokId" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-trash"></i> Sil
+                </a>
+                @* Ana ekran model listesi; cihazın kendi modeline dönmek daha kullanışlı *@
+                <a asp-action="Index" asp-route-markaAd="@Model.MarkaAd" asp-route-modelAd="@Model.ModelAd"
+                   class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left"></i> @Model.TamAd cihazlarına dön
+                </a>
+            </div>
+        </div>
+
+        @* ── Cihazın geçmişi (controller'da Include ile geldi) ── *@
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">Satış geçmişi</div>
+            <div class="card-body">
+                @{
+                    // Cihaz tek/sağ kulak olarak da, çift satışta sol kulak olarak da satılmış olabilir
+                    var tumSatislar = Model.Satislar.Concat(Model.IkinciSatislar).ToList();
+                }
+                @* ⭐ Tamir bakım geçmişi gösterilmiyor: stoktaki cihazın tamir kaydı olmaz.
+                   Tamir kayıtları Tamir Bakım bölümünden takip edilir. *@
+                @if (tumSatislar.Count == 0)
+                {
+                    <p class="text-muted mb-0">Bu cihaz için satış kaydı yok.</p>
+                }
+                <ul class="list-unstyled mb-0">
+                    @foreach (var sa in tumSatislar.OrderByDescending(x => x.SatisTarihi))
+                    {
+                        <li class="mb-2">
+                            <i class="bi bi-cart-check text-success"></i>
+                            @sa.SatisTarihi.ToString("dd.MM.yyyy") —
+                            <a asp-controller="Satis" asp-action="Details" asp-route-id="@sa.SatisId">Satış</a>
+                            (@sa.Hasta?.TamAd, @sa.ToplamTutar.ToString("C2"))
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

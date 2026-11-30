@@ -1,0 +1,62 @@
+@model hastaKayit2026.Models.Stok
+@{
+    ViewData["Title"] = "Yeni cihaz ekle";
+}
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <h6 class="text-muted mb-3">Cihaz bilgileri</h6>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="MarkaAd" class="form-label"></label>
+                            <input asp-for="MarkaAd" class="form-control" autofocus />
+                            <span asp-validation-for="MarkaAd" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="ModelAd" class="form-label"></label>
+                            <input asp-for="ModelAd" class="form-control" />
+                            <span asp-validation-for="ModelAd" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <label asp-for="SeriNumarasi" class="form-label"></label>
+                            <input asp-for="SeriNumarasi" class="form-control" placeholder="Her cihaz için benzersiz" />
+                            <span asp-validation-for="SeriNumarasi" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+                    <h6 class="text-muted mb-3">Tedarik bilgileri</h6>
+
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <label asp-for="TedarikciAdi" class="form-label"></label>
+                            <input asp-for="TedarikciAdi" class="form-control" />
+                            <span asp-validation-for="TedarikciAdi" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <hr />
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg"></i> Cihazı kaydet
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

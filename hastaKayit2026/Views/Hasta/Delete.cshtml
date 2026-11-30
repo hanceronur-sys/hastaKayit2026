@@ -1,0 +1,44 @@
+@model hastaKayit2026.Models.Hasta
+@{
+    ViewData["Title"] = "Hastayı Sil";
+}
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="card border-danger shadow-sm">
+            <div class="card-header bg-danger text-white">
+                <i class="bi bi-exclamation-triangle"></i> Silme onayı
+            </div>
+            <div class="card-body">
+
+                <dl class="row mb-4">
+                    <dt class="col-sm-4">Ad soyad</dt>
+                    <dd class="col-sm-8 fw-semibold">@Model.TamAd</dd>
+                    <dt class="col-sm-4">TC kimlik no</dt>
+                    <dd class="col-sm-8">@Model.HastaTc</dd>
+                    <dt class="col-sm-4">Telefon</dt>
+                    <dd class="col-sm-8">@Model.HastaTelefon</dd>
+                    <dt class="col-sm-4">İşlem</dt>
+                    <dd class="col-sm-8"><span class="badge bg-@Model.IslemRenk">@Model.IslemAdi</span></dd>
+                    <dt class="col-sm-4">Durum</dt>
+                    <dd class="col-sm-8"><span class="badge bg-@Model.DurumRenk">@Model.DurumAdi</span></dd>
+                </dl>
+
+                <div class="alert alert-info small">
+                    <i class="bi bi-info-circle"></i>
+                    Kayıt tamamen silinmez, pasif duruma alınır.
+                    Hastaya ait satış, randevu veya tamir kaydı varsa silme yapılmaz.
+                </div>
+
+                <form asp-action="Delete" method="post">
+                    <input type="hidden" asp-for="HastaId" name="id" />
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash"></i> Evet, sil
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,36 @@
+/* ═══════════ SOL MENÜ ═══════════ */
+.sidebar {
+    min-height: 100vh;
+    background-color: #0f172a;
+}
+
+.sidebar a {
+    color: #cbd5e1;
+    text-decoration: none;
+    padding: 12px 20px;
+    display: block;
+    border-left: 3px solid transparent;
+}
+
+.sidebar a:hover {
+    background-color: #1e293b;
+    color: #fff;
+}
+
+.sidebar a.active {
+    background-color: #1e293b;
+    color: #fff;
+    border-left: 3px solid #22c55e;
+}
+
+.sidebar a i {
+    width: 1.4rem;
+    display: inline-block;
+}
+
+.sidebar-baslik {
+    color: #fff;
+    padding: 20px;
+    font-weight: bold;
+    border-bottom: 1px solid #1e293b;
+}

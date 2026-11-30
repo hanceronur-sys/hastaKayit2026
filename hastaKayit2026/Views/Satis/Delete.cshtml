@@ -1,0 +1,48 @@
+@model hastaKayit2026.Models.Satis
+@{
+    ViewData["Title"] = "Satışı Sil";
+}
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="card border-danger shadow-sm">
+            <div class="card-header bg-danger text-white">
+                <i class="bi bi-exclamation-triangle"></i> Silme onayı
+            </div>
+            <div class="card-body">
+
+                <dl class="row mb-4">
+                    <dt class="col-sm-4">Hasta</dt>
+                    <dd class="col-sm-8 fw-semibold">@Model.Hasta?.TamAd</dd>
+                    <dt class="col-sm-4">Cihaz</dt>
+                    <dd class="col-sm-8">
+                        @Model.Stok?.TamAd <code>@Model.Stok?.SeriNumarasi</code>
+                        @if (Model.IkinciStok != null)
+                        {
+                            <br />@Model.IkinciStok.TamAd <code>@Model.IkinciStok.SeriNumarasi</code>
+                        }
+                    </dd>
+                    <dt class="col-sm-4">Satış tarihi</dt>
+                    <dd class="col-sm-8">@Model.SatisTarihi.ToString("dd.MM.yyyy")</dd>
+                    <dt class="col-sm-4">Toplam tutar</dt>
+                    <dd class="col-sm-8">@Model.ToplamTutar.ToString("C2")</dd>
+                </dl>
+
+                <div class="alert alert-info small">
+                    <i class="bi bi-info-circle"></i>
+                    Kayıt tamamen silinmez, pasif duruma alınır.
+                    Cihazın durumu "Satıldı" ise tekrar "Stokta" yapılır.
+                </div>
+
+                <form asp-action="Delete" method="post">
+                    <input type="hidden" asp-for="SatisId" name="id" />
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash"></i> Evet, sil
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
