@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
@@ -12,10 +13,19 @@ using hastaKayit2026.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Geliştirmede http profili de kullanılabildiği için "SameAsRequest"; canlıda çerezler sadece HTTPS ile gider.
-var cerezGuvenligi = builder.Environment.IsDevelopment()
-    ? CookieSecurePolicy.SameAsRequest
-    : CookieSecurePolicy.Always;
+// "SameAsRequest": istek HTTPS ise çerez "Secure" işaretlenir.
+// Canlıda UseHttpsRedirection + HSTS tüm trafiği HTTPS'e yönlendirdiği için çerezler yine sadece HTTPS ile gider.
+// ("Always" kullanılırsa, hosting isteği uygulamaya HTTP olarak ilettiğinde antiforgery
+//  "current request is not an SSL request" hatası verip giriş sayfası 500 döner.)
+var cerezGuvenligi = CookieSecurePolicy.SameAsRequest;
+
+// Hosting önünde ters vekil (proxy / load balancer) varsa gerçek şemayı (https) ve istemci IP'sini al
+builder.Services.Configure<ForwardedHeadersOptions>(secenekler =>
+{
+    secenekler.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    secenekler.KnownIPNetworks.Clear();
+    secenekler.KnownProxies.Clear();
+});
 
 // ── 1. MVC + "giriş zorunlu" filtresi ───────────────────────
 //
@@ -137,6 +147,8 @@ builder.Services.AddDbContext<HastaKayitDbContext>(secenekler =>
 });
 
 var app = builder.Build();
+
+app.UseForwardedHeaders();
 
 if (!app.Environment.IsDevelopment())
 {
